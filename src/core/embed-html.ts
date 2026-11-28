@@ -7,7 +7,7 @@ import { markdownToHtml } from "./markdown-html.ts";
 const authorToHtml = (author: APIEmbed["author"]): Html =>
 	author === undefined
 		? html``
-		: html`<div class="embed-author">${author.icon_url !== undefined ? html`<img src="${safeUrl(author.icon_url)}" alt="">` : false}<span>${author.name}</span></div>`;
+		: html`<div class="embed-author">${author.icon_url !== undefined ? html`<img class="embed-author-icon" src="${safeUrl(author.icon_url)}" alt="">` : false}<span>${author.name}</span></div>`;
 
 const titleToHtml = (embed: APIEmbed, settings: RenderSettings): Html => {
 	if (embed.title === undefined) return html``;
@@ -25,7 +25,7 @@ const footerToHtml = (embed: APIEmbed, settings: RenderSettings): Html => {
 	const parts = [embed.footer?.text, time].filter((part) => part !== undefined);
 	if (parts.length === 0) return html``;
 	const icon = embed.footer?.icon_url;
-	return html`<div class="embed-footer">${icon !== undefined ? html`<img src="${safeUrl(icon)}" alt="">` : false}<span>${parts.join(settings.platform === "mobile" ? " | " : " • ")}</span></div>`;
+	return html`<div class="embed-footer">${icon !== undefined ? html`<img class="embed-footer-icon" src="${safeUrl(icon)}" alt="">` : false}<span>${parts.join(settings.platform === "mobile" ? " | " : " • ")}</span></div>`;
 };
 
 export const embedToHtml = (embed: APIEmbed, settings: RenderSettings): Html => {

@@ -35,8 +35,8 @@ const pollStateOf = (poll: PollInput, expiry: Date | undefined, now: Date): Poll
 	};
 };
 
-const answerToHtml = (answer: PollAnswerInput, poll: PollInput, state: PollState): Html => {
-	const media = html`${emojiToHtml(answer.poll_media?.emoji)}<span class="poll-answer-label">${answer.poll_media?.text ?? ""}</span>`;
+const answerToHtml = (answer: PollAnswerInput, poll: PollInput, state: PollState, settings: RenderSettings): Html => {
+	const media = html`${emojiToHtml(answer.poll_media?.emoji, settings.imageBases)}<span class="poll-answer-label">${answer.poll_media?.text ?? ""}</span>`;
 	if (!state.showsResults) {
 		return html`<div class="poll-answer">${media}<span class="poll-choice${poll.allow_multiselect === true ? " checkbox" : ""}"></span></div>`;
 	}
@@ -58,7 +58,7 @@ export const pollToHtml = (poll: PollInput, settings: RenderSettings): Html => {
 	return html`<div class="poll">
 		<div class="poll-question">${poll.question?.text ?? ""}</div>
 		<div class="poll-prompt">${poll.allow_multiselect === true ? "Select one or more answers" : "Select one answer"}</div>
-		<div class="poll-answers">${(poll.answers ?? []).map((answer) => answerToHtml(answer, poll, state))}</div>
+		<div class="poll-answers">${(poll.answers ?? []).map((answer) => answerToHtml(answer, poll, state, settings))}</div>
 		<div class="poll-bottom"><span class="poll-details"><span>${votesText(state.total)}</span>${timeLeft === undefined ? false : html`<span>${timeLeft}</span>`}</span>${actionsToHtml(state)}</div>
 	</div>`;
 };

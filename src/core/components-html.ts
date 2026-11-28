@@ -29,11 +29,11 @@ const linkIcon = html`<svg class="link-icon" viewBox="0 0 24 24" aria-hidden="tr
 
 const chevron = html`<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5.3 9.3a1 1 0 0 1 1.4 0l5.3 5.29 5.3-5.3a1 1 0 1 1 1.4 1.42l-6 6a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 0-1.42Z"/></svg>`;
 
-const buttonToHtml = (button: APIButtonComponent): Html => {
+const buttonToHtml = (button: APIButtonComponent, settings: RenderSettings): Html => {
 	const label = "label" in button ? button.label : undefined;
 	const emoji = "emoji" in button ? button.emoji : undefined;
 	const classes = `button ${buttonClasses[button.style]}${button.disabled === true ? " disabled" : ""}`;
-	return html`<span class="${classes}">${emojiToHtml(emoji)}${label !== undefined ? html`<span>${label}</span>` : false}${button.style === ButtonStyle.Link ? linkIcon : false}</span>`;
+	return html`<span class="${classes}">${emojiToHtml(emoji, settings.imageBases)}${label !== undefined ? html`<span>${label}</span>` : false}${button.style === ButtonStyle.Link ? linkIcon : false}</span>`;
 };
 
 const selectToHtml = (select: APISelectMenuComponent): Html => {
@@ -62,7 +62,7 @@ const containerToHtml = (container: APIContainerComponent, settings: RenderSetti
 export const componentToHtml = (component: APIMessageComponent, settings: RenderSettings): Html => {
 	switch (component.type) {
 		case ComponentType.ActionRow: return html`<div class="action-row">${component.components.map((part) => componentToHtml(part, settings))}</div>`;
-		case ComponentType.Button: return buttonToHtml(component);
+		case ComponentType.Button: return buttonToHtml(component, settings);
 		case ComponentType.StringSelect:
 		case ComponentType.UserSelect:
 		case ComponentType.RoleSelect:

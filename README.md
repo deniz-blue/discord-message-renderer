@@ -7,10 +7,24 @@ Renders Discord messages from API JSON as a PNG, HTML or an embed: https://disco
 ```sh
 node src/cli.ts input.json -o out.png [--html out.html] [--width 600] [--scale 2]
     [--theme dark|ash|onyx|light] [--platform desktop|mobile] [--font "Google font"] [--fonts dir]
+    [--image-base-url url]
 ```
 
 - Needs Node 26
 - `--fonts`: a folder of font files, e.g. gg sans (not included)
+
+## Images and fonts without the internet
+
+- `imageBaseUrl` (`--image-base-url`, `?imageBaseUrl=` on the embed, or in `options`): a path like `/discord-images` or
+  an `http(s)://` URL. Avatars, emoji and stickers are then loaded from it instead of Discord and Twemoji:
+  - `/avatars/{user id}/{hash}.png` (`.gif` for `a_` hashes), `/embed/avatars/{0-5}.png`
+  - `/emojis/{id}.webp` (`.gif` when animated), `/stickers/{id}.png` (`.gif` for GIF stickers)
+  - `/twemoji/{codepoints}.svg`, e.g. `/twemoji/1f44b.svg`
+  - Discord's `?size=` stays on the first three
+- On the site and embed, an image that fails to load is replaced: an avatar by a blurple circle, an emoji by its
+  `:name:` or the character, anything else by a grey box with its name
+- Noto Sans and Source Code Pro are bundled into the build (both SIL OFL 1.1, licences in `web/fonts`). Other `--font`
+  choices still come from Google Fonts. gg sans is used when it is installed, and is not included
 
 ## Embedding
 
@@ -21,7 +35,7 @@ node src/cli.ts input.json -o out.png [--html out.html] [--width 600] [--scale 2
 frame.contentWindow.postMessage({
 	type: "discord-message-renderer:render",
 	input: { messages: [/* … */] },
-	options: { theme: "ash", platform: "mobile" },
+	options: { theme: "ash", platform: "mobile", imageBaseUrl: "/discord-images" },
 }, "*");
 ```
 

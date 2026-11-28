@@ -25,7 +25,7 @@ export const html = (strings: TemplateStringsArray, ...values: readonly HtmlValu
 	html: strings.reduce((out, part, index) => out + valueToHtml(values[index - 1]) + part),
 });
 
-const safeUrlPattern = /^(https?:\/\/|data:image\/(png|jpeg|gif|webp);base64,)/i;
+const safeUrlPattern = /^(https?:\/\/|\/(?!\/)|data:image\/(png|jpeg|gif|webp);base64,)/i;
 
 export const safeUrl = (url: string | undefined): string | undefined =>
 	url !== undefined && safeUrlPattern.test(url) ? url : undefined;

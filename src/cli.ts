@@ -7,7 +7,7 @@ import { messagesDocument, readRenderInput } from "./io/files.ts";
 import { writeMessagesPng } from "./io/png.ts";
 
 const usage = `usage: discord-message-renderer <messages.json> [-o out.png] [--html out.html] [--width 600] [--scale 2]
-       [--theme ${themes.join("|")}] [--platform ${platforms.join("|")}] [--font "Google font"] [--fonts dir]`;
+       [--theme ${themes.join("|")}] [--platform ${platforms.join("|")}] [--font "Google font"] [--fonts dir] [--image-base-url url]`;
 
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
@@ -20,6 +20,7 @@ const { values, positionals } = parseArgs({
 		platform: { type: "string" },
 		font: { type: "string" },
 		fonts: { type: "string" },
+		"image-base-url": { type: "string" },
 	},
 });
 
@@ -31,9 +32,11 @@ const fail: (message: string) => never = (message) => {
 const [inputPath] = positionals;
 if (inputPath === undefined) fail("no input file");
 
+const optionFlags = { theme: "theme", platform: "platform", font: "font", imageBaseUrl: "image-base-url" } as const;
+
 const readOptions = (): RenderOptions => {
 	try {
-		return renderOptionsOf((name) => values[name]);
+		return renderOptionsOf((name) => values[optionFlags[name]]);
 	} catch (error) {
 		return fail(errorMessageOf(error));
 	}

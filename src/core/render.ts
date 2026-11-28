@@ -11,7 +11,7 @@ const repliedMessageOf = (message: MessageInput, earlier: readonly MessageInput[
 };
 
 export const renderMessagesHtml = (input: RenderInput, options: RenderOptions): string => {
-	const settings = settingsOf(input, options.platform ?? "desktop");
+	const settings = settingsOf(input, options);
 	const messages = input.messages.map((message, index) =>
 		messageToHtml(
 			message,

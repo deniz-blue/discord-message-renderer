@@ -1,5 +1,6 @@
 import { displayNameOf, roleColorOf } from "./entities.ts";
 import { safeUrl } from "./html.ts";
+import type { ImageBases } from "./image-bases.ts";
 import type { MessageInput, ResolvedEntities, UserInput } from "./input.ts";
 
 export type Author = {
@@ -10,22 +11,23 @@ export type Author = {
 	app: boolean;
 };
 
-const cdn = "https://cdn.discordapp.com";
 const bot: UserInput = { username: "Bot", bot: true };
 
-// Discord: users on unique usernames get default avatar (id >> 22) % 6.
-const defaultAvatarIndexOf = (user: UserInput): number =>
-	user.id !== undefined && /^\d+$/.test(user.id)
-		? Number((BigInt(user.id) >> 22n) % 6n)
-		: [...displayNameOf(user)].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) % 6;
+// Discord: a legacy account's default avatar is discriminator % 5; on unique usernames (discriminator "0") it is (id >> 22) % 6.
+const defaultAvatarIndexOf = (user: UserInput): number => {
+	const discriminator = Number(user.discriminator ?? "0");
+	if (discriminator > 0) return discriminator % 5;
+	if (user.id !== undefined && /^\d+$/.test(user.id)) return Number((BigInt(user.id) >> 22n) % 6n);
+	return [...displayNameOf(user)].reduce((sum, char) => sum + (char.codePointAt(0) ?? 0), 0) % 6;
+};
 
-const avatarUrlOf = (user: UserInput): string => {
+const avatarUrlOf = (user: UserInput, bases: ImageBases): string => {
 	const avatar = user.avatar ?? undefined;
-	if (avatar?.startsWith("https://") === true) return safeUrl(avatar) ?? `${cdn}/embed/avatars/0.png`;
+	if (avatar?.startsWith("https://") === true) return safeUrl(avatar) ?? `${bases.discordCdn}/embed/avatars/0.png`;
 	if (avatar !== undefined && /^(a_)?[0-9a-f]+$/.test(avatar) && /^\d+$/.test(user.id ?? "")) {
-		return `${cdn}/avatars/${user.id}/${avatar}.${avatar.startsWith("a_") ? "gif" : "png"}?size=80`;
+		return `${bases.discordCdn}/avatars/${user.id}/${avatar}.${avatar.startsWith("a_") ? "gif" : "png"}?size=80`;
 	}
-	return `${cdn}/embed/avatars/${defaultAvatarIndexOf(user)}.png`;
+	return `${bases.discordCdn}/embed/avatars/${defaultAvatarIndexOf(user)}.png`;
 };
 
 type ColoredRole = { color: string; position: number };
@@ -41,13 +43,13 @@ const nameColorOf = (roleIds: readonly string[], resolved: ResolvedEntities): st
 		.reduce<ColoredRole | undefined>((best, role) => (best === undefined || role.position > best.position ? role : best), undefined)
 		?.color;
 
-export const authorOf = (message: MessageInput, resolved: ResolvedEntities): Author => {
+export const authorOf = (message: MessageInput, resolved: ResolvedEntities, bases: ImageBases): Author => {
 	const user = message.author ?? bot;
 	const member = message.member ?? (user.id === undefined ? undefined : resolved.members?.[user.id]);
 	return {
 		key: user.id ?? displayNameOf(user),
 		name: member?.nick ?? displayNameOf(user),
-		avatarUrl: avatarUrlOf(user),
+		avatarUrl: avatarUrlOf(user, bases),
 		color: nameColorOf(member?.roles ?? [], resolved),
 		app: user.bot === true || message.webhook_id !== undefined,
 	};

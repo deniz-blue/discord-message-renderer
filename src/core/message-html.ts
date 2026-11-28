@@ -27,7 +27,7 @@ const continuesPrevious = (message: MessageInput, neighbours: MessageNeighbours,
 	neighbours.previous !== undefined &&
 	neighbours.replied === undefined &&
 	message.interaction === undefined &&
-	authorOf(message, settings.resolved).key === authorOf(neighbours.previous, settings.resolved).key &&
+	authorOf(message, settings.resolved, settings.imageBases).key === authorOf(neighbours.previous, settings.resolved, settings.imageBases).key &&
 	timeOf(message, settings).getTime() - timeOf(neighbours.previous, settings).getTime() < groupWindowMs;
 
 const nameToHtml = (author: Author): Html =>
@@ -47,12 +47,12 @@ const previewLineOf = (message: MessageInput): string => {
 };
 
 const replyToHtml = (replied: MessageInput, settings: RenderSettings): Html => {
-	const author = authorOf(replied, settings.resolved);
+	const author = authorOf(replied, settings.resolved, settings.imageBases);
 	return html`<div class="reply"><img class="reply-avatar" src="${author.avatarUrl}" alt="">${nameToHtml(author)}<span class="reply-text">${inlinesToHtml(parseInlineMarkdown(previewLineOf(replied)), settings)}</span></div>`;
 };
 
 const commandToHtml = (interaction: InteractionInput, name: string, settings: RenderSettings): Html => {
-	const user = authorOf({ author: interaction.user ?? {}, ...(interaction.member === undefined ? {} : { member: interaction.member }) }, settings.resolved);
+	const user = authorOf({ author: interaction.user ?? {}, ...(interaction.member === undefined ? {} : { member: interaction.member }) }, settings.resolved, settings.imageBases);
 	return html`<div class="reply"><img class="reply-avatar" src="${user.avatarUrl}" alt="">${nameToHtml(user)}<span class="reply-text">used <span class="command-name">/${name}</span></span></div>`;
 };
 
@@ -97,14 +97,14 @@ const bodyToHtml = (message: MessageInput, settings: RenderSettings): Html => {
 	const { content, embeds, components, attachments, sticker_items: stickers, poll, reactions } = message;
 	const edited = (message.edited_timestamp ?? undefined) === undefined ? undefined : html`<span class="edited">(edited)</span>`;
 	const hasContent = content !== undefined && content !== "";
-	return html`${hasContent ? markdownToHtml(content, settings, edited) : edited}${listToHtml(attachments, attachmentsToHtml)}${(embeds ?? []).map((embed) => embedToHtml(embed, settings))}${poll === undefined ? false : pollToHtml(poll, settings)}${listToHtml(components, (parts) => html`<div class="components">${parts.map((component) => componentToHtml(component, settings))}</div>`)}${listToHtml(stickers, stickersToHtml)}${listToHtml(reactions, reactionsToHtml)}${isEphemeral(message) ? ephemeralNote : false}`;
+	return html`${hasContent ? markdownToHtml(content, settings, edited) : edited}${listToHtml(attachments, attachmentsToHtml)}${(embeds ?? []).map((embed) => embedToHtml(embed, settings))}${poll === undefined ? false : pollToHtml(poll, settings)}${listToHtml(components, (parts) => html`<div class="components">${parts.map((component) => componentToHtml(component, settings))}</div>`)}${listToHtml(stickers, (list) => stickersToHtml(list, settings.imageBases))}${listToHtml(reactions, (list) => reactionsToHtml(list, settings.imageBases))}${isEphemeral(message) ? ephemeralNote : false}`;
 };
 
 export const messageToHtml = (message: MessageInput, neighbours: MessageNeighbours, settings: RenderSettings): Html => {
 	if (continuesPrevious(message, neighbours, settings)) {
 		return html`<div class="${messageClassOf(message, settings, true)}">${bodyToHtml(message, settings)}</div>`;
 	}
-	const author = authorOf(message, settings.resolved);
+	const author = authorOf(message, settings.resolved, settings.imageBases);
 	return html`<div class="${messageClassOf(message, settings, false)}">
 		${headerLineToHtml(message, neighbours.replied, settings)}
 		<img class="avatar" src="${author.avatarUrl}" alt="">

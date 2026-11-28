@@ -57,8 +57,10 @@ const isImage = (attachment: AttachmentInput): boolean =>
 // Discord: a file whose name starts with SPOILER_ is sent as a spoiler.
 const isSpoiler = (attachment: AttachmentInput): boolean => attachment.filename?.startsWith("SPOILER_") === true;
 
+const shownFileNameOf = (attachment: AttachmentInput): string => (attachment.filename ?? "file").replace(/^SPOILER_/, "");
+
 export const attachmentsToHtml = (attachments: readonly AttachmentInput[]): Html => {
 	const images = attachments.filter(isImage);
 	const files = attachments.filter((attachment) => !isImage(attachment));
-	return html`${images.length === 0 ? false : html`<div class="attachments">${mediaMosaicToHtml(images.map((image) => ({ url: image.url, description: image.description, spoiler: isSpoiler(image) })))}</div>`}${files.map((file) => html`<div class="attachments">${fileCardToHtml((file.filename ?? "file").replace(/^SPOILER_/, ""), file.size)}</div>`)}`;
+	return html`${images.length === 0 ? false : html`<div class="attachments">${mediaMosaicToHtml(images.map((image) => ({ url: image.url, description: image.description ?? shownFileNameOf(image), spoiler: isSpoiler(image) })))}</div>`}${files.map((file) => html`<div class="attachments">${fileCardToHtml(shownFileNameOf(file), file.size)}</div>`)}`;
 };

@@ -13,7 +13,8 @@ import type {
 	APIUser,
 } from "discord-api-types/v10";
 import type { EmojiInput } from "./emoji.ts";
-import type { Platform } from "./options.ts";
+import { type ImageBases, imageBasesOf } from "./image-bases.ts";
+import type { Platform, RenderOptions } from "./options.ts";
 import type { Clock } from "./timestamp.ts";
 
 export type UserInput = Partial<APIUser>;
@@ -75,7 +76,7 @@ export type RenderInput = {
 	messages: MessageInput[];
 };
 
-export type RenderSettings = Clock & { resolved: ResolvedEntities; platform: Platform; viewer: string | undefined };
+export type RenderSettings = Clock & { resolved: ResolvedEntities; platform: Platform; viewer: string | undefined; imageBases: ImageBases };
 
 const usersIn = (messages: readonly MessageInput[]): Record<string, UserInput> =>
 	Object.fromEntries(
@@ -94,7 +95,7 @@ const membersIn = (messages: readonly MessageInput[]): Record<string, MemberInpu
 			.flatMap(([id, member]) => (id === undefined || member === undefined ? [] : [[id, member]])),
 	);
 
-export const settingsOf = (input: RenderInput, platform: Platform): RenderSettings => {
+export const settingsOf = (input: RenderInput, options: RenderOptions): RenderSettings => {
 	const { now, timeZone, locale, viewer, ...resolved } = input.context ?? {};
 	return {
 		resolved: {
@@ -102,8 +103,9 @@ export const settingsOf = (input: RenderInput, platform: Platform): RenderSettin
 			users: { ...usersIn(input.messages), ...resolved.users },
 			members: { ...membersIn(input.messages), ...resolved.members },
 		},
-		platform,
+		platform: options.platform ?? "desktop",
 		viewer,
+		imageBases: imageBasesOf(options.imageBaseUrl),
 		locale: locale ?? "en-US",
 		timeZone: timeZone ?? "UTC",
 		now: now === undefined ? new Date() : new Date(now),

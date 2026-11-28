@@ -13,7 +13,7 @@ test("a mention shows the member's nick, then the user's display name", () => {
 test("authors and mentioned users, with their members, count as resolved", () => {
 	const { resolved } = settingsOf({
 		messages: [{ author: { id: "1", username: "a" }, member: { nick: "author" }, mentions: [{ id: "2", username: "b", member: { nick: "mentioned" } }] }],
-	}, "desktop");
+	}, {});
 	strictEqual(userNameOf("1", resolved), "author");
 	strictEqual(userNameOf("2", resolved), "mentioned");
 });

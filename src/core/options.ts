@@ -6,6 +6,7 @@ export type RenderOptions = {
 	theme?: Theme;
 	platform?: Platform;
 	font?: string;
+	imageBaseUrl?: string;
 };
 
 export const themes: readonly Theme[] = ["dark", "ash", "onyx", "light"];
@@ -29,13 +30,21 @@ const choiceOf = <T extends string>(choices: readonly T[], kind: string, value: 
 	return choice;
 };
 
+const imageBaseUrlOf = (value: string | undefined): string | undefined => {
+	if (value === undefined) return undefined;
+	if (!/^(https?:\/\/|\/(?!\/))/.test(value)) throw new Error(`imageBaseUrl ${value} must start with /, http:// or https://`);
+	return value.replace(/\/+$/, "");
+};
+
 export const renderOptionsOf = (read: (name: keyof RenderOptions) => string | undefined): RenderOptions => {
 	const theme = choiceOf(themes, "theme", read("theme"));
 	const platform = choiceOf(platforms, "platform", read("platform"));
 	const font = read("font");
+	const imageBaseUrl = imageBaseUrlOf(read("imageBaseUrl"));
 	return {
 		...(theme === undefined ? {} : { theme }),
 		...(platform === undefined ? {} : { platform }),
 		...(font === undefined ? {} : { font }),
+		...(imageBaseUrl === undefined ? {} : { imageBaseUrl }),
 	};
 };

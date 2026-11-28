@@ -49,8 +49,8 @@ const inlineToHtml = (node: Inline, settings: RenderSettings): Html => {
 			const text = formatDiscordTimestamp(new Date(node.seconds * 1000), node.style, settings);
 			return html`<span class="timestamp">${text}</span>`;
 		}
-		case "customEmoji": return emojiToHtml(node);
-		case "emoji": return emojiToHtml({ name: node.text });
+		case "customEmoji": return emojiToHtml(node, settings.imageBases);
+		case "emoji": return emojiToHtml({ name: node.text }, settings.imageBases);
 	}
 };
 
