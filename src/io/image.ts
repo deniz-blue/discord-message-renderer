@@ -41,7 +41,8 @@ export const writeMessagesImage = async (messagesHtml: string, options: ImageOpt
 
 	if (options.format === "gif") {
 		const renderer = new Renderer();
-		const layout = await renderer.measure(messagesHtml, renderOptions);
+		const { format, ...layoutOptions } = renderOptions;
+		const layout = await renderer.measure(messagesHtml, layoutOptions);
 
 		image = await renderAnimation({
 			height: Math.ceil(layout.height),
